@@ -20,4 +20,5 @@ jobs:
         distribution: 'temurin'
 
     - name: Run Tests with Maven
+      working-directory: Downloads/NoiThatClassic-code/NoiThatClassic
       run: mvn clean test
