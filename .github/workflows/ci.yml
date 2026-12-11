@@ -37,17 +37,31 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
-      - name: Install Google Chrome
+      - name: Install Chrome & Tomcat 10
         working-directory: .
         run: |
           sudo apt-get update
-          sudo apt-get install -y wget unzip
+          sudo apt-get install -y wget unzip tomcat10 curl
           wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
           sudo apt-get install -y ./google-chrome-stable_current_amd64.deb
           rm google-chrome-stable_current_amd64.deb
 
+      - name: Build WAR & Deploy to Tomcat
+        run: |
+          mvn -ntp package -DskipTests
+          sudo cp target/NoiThatClassic.war /var/lib/tomcat10/webapps/
+          sudo systemctl start tomcat10
+          for i in $(seq 1 45); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/NoiThatClassic/home || true)
+            if [ "$code" != "000" ] && [ -n "$code" ]; then
+              echo "Tomcat ready (HTTP $code)"
+              break
+            fi
+            sleep 2
+          done
+
       - name: Run Smoke Tests
-        run: mvn -ntp test -Dheadless=true -Dtest="*Navigation*Test#homePageLoads,*Auth*Test#loginEachRoleThenLogout"
+        run: mvn -ntp test -Pselenium -Dheadless=true -Dtest="*Navigation*Test#homePageLoads,*Auth*Test#loginEachRoleThenLogout"
 
       - name: Upload Smoke Test Report
         if: always()
@@ -78,17 +92,31 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
-      - name: Install Google Chrome
+      - name: Install Chrome & Tomcat 10
         working-directory: .
         run: |
           sudo apt-get update
-          sudo apt-get install -y wget unzip
+          sudo apt-get install -y wget unzip tomcat10 curl
           wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
           sudo apt-get install -y ./google-chrome-stable_current_amd64.deb
           rm google-chrome-stable_current_amd64.deb
 
+      - name: Build WAR & Deploy to Tomcat
+        run: |
+          mvn -ntp package -DskipTests
+          sudo cp target/NoiThatClassic.war /var/lib/tomcat10/webapps/
+          sudo systemctl start tomcat10
+          for i in $(seq 1 45); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/NoiThatClassic/home || true)
+            if [ "$code" != "000" ] && [ -n "$code" ]; then
+              echo "Tomcat ready (HTTP $code)"
+              break
+            fi
+            sleep 2
+          done
+
       - name: Run Group ${{ matrix.group }}
-        run: mvn -ntp test -Dheadless=true -Dtest=${{ matrix.group }}
+        run: mvn -ntp test -Pselenium -Dheadless=true -Dtest=${{ matrix.group }}
 
       - name: Upload Group Report
         if: always()
