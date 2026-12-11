@@ -35,8 +35,17 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
+      - name: Install Google Chrome
+        working-directory: .
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y wget unzip
+          wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+          sudo apt-get install -y ./google-chrome-stable_current_amd64.deb
+          rm google-chrome-stable_current_amd64.deb
+
       - name: Run Smoke Tests
-        run: mvn test -Dtest="*Navigation*Test#homePageLoads,*Auth*Test#loginEachRoleThenLogout"
+        run: mvn test -Dheadless=true -Dtest="*Navigation*Test#homePageLoads,*Auth*Test#loginEachRoleThenLogout"
 
       - name: Upload Smoke Test Report
         if: always()
@@ -65,8 +74,17 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
+      - name: Install Google Chrome
+        working-directory: .
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y wget unzip
+          wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+          sudo apt-get install -y ./google-chrome-stable_current_amd64.deb
+          rm google-chrome-stable_current_amd64.deb
+
       - name: Run Group ${{ matrix.group }}
-        run: mvn test -Dtest="${{ matrix.group }}"
+        run: mvn test -Dheadless=true -Dtest=${{ matrix.group }}
 
       - name: Upload Group Report
         if: always()
