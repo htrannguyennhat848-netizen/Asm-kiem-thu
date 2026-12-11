@@ -130,6 +130,7 @@ jobs:
             sleep 2
           done
           sudo tail -n 50 /var/log/tomcat10/catalina.out || true
+          sudo tail -n 100 /var/log/tomcat10/catalina.*.log /var/log/tomcat10/localhost.*.log 2>/dev/null || true
 
       - name: Run Group ${{ matrix.group }}
         run: mvn -ntp test -Pselenium -Dheadless=true -Dtest=${{ matrix.group }}
