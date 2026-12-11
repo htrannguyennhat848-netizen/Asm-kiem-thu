@@ -1,24 +1,76 @@
-name: CI Maven Test
+name: CI Maven Test & Smoke Group
 
 on:
   push:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
+  workflow_dispatch:
+    inputs:
+      test_group:
+        description: "Chọn nhóm test (smoke, auth, product, all)"
+        required: true
+        default: "smoke"
+        type: choice
+        options:
+          - smoke
+          - auth
+          - product
+          - all
+
+defaults:
+  run:
+    working-directory: Downloads/NoiThatClassic-code/NoiThatClassic
 
 jobs:
-  build:
+  smoke-test:
+    name: Run Smoke Group
     runs-on: ubuntu-latest
-
     steps:
-    - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-    - name: Set up JDK
-      uses: actions/setup-java@v4
-      with:
-        java-version: '21'
-        distribution: 'temurin'
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
 
-    - name: Run Tests with Maven
-      working-directory: Downloads/NoiThatClassic-code/NoiThatClassic
-      run: mvn clean test
+      - name: Run Smoke Tests
+        run: mvn test -Dtest="*Navigation*Test#homePageLoads,*Auth*Test#loginEachRoleThenLogout"
+
+      - name: Upload Smoke Test Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test-report
+          path: Downloads/NoiThatClassic-code/NoiThatClassic/target/surefire-reports/
+
+  full-and-group-test:
+    name: Run Group Tests
+    needs: smoke-test
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        group:
+          - "*Auth*Test"
+          - "*Product*Test"
+          - "*Navigation*Test"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Run Group ${{ matrix.group }}
+        run: mvn test -Dtest="${{ matrix.group }}"
+
+      - name: Upload Group Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-${{ matrix.group }}
+          path: Downloads/NoiThatClassic-code/NoiThatClassic/target/surefire-reports/
