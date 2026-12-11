@@ -49,6 +49,12 @@ jobs:
       - name: Build WAR & Deploy to Tomcat
         run: |
           mvn -ntp package -DskipTests
+          JAVA_DIR=$(dirname $(dirname $(readlink -f $(which java))))
+          echo "Detected JAVA_HOME: $JAVA_DIR"
+          echo "JAVA_HOME=$JAVA_DIR" | sudo tee -a /etc/default/tomcat10 > /dev/null
+          if [ -f /etc/tomcat10/tomcat10.conf ]; then
+            echo "JAVA_HOME=$JAVA_DIR" | sudo tee -a /etc/tomcat10/tomcat10.conf > /dev/null
+          fi
           sudo cp target/NoiThatClassic.war /var/lib/tomcat10/webapps/
           sudo systemctl restart tomcat10 || sudo service tomcat10 restart || true
           for i in $(seq 1 45); do
@@ -106,6 +112,12 @@ jobs:
       - name: Build WAR & Deploy to Tomcat
         run: |
           mvn -ntp package -DskipTests
+          JAVA_DIR=$(dirname $(dirname $(readlink -f $(which java))))
+          echo "Detected JAVA_HOME: $JAVA_DIR"
+          echo "JAVA_HOME=$JAVA_DIR" | sudo tee -a /etc/default/tomcat10 > /dev/null
+          if [ -f /etc/tomcat10/tomcat10.conf ]; then
+            echo "JAVA_HOME=$JAVA_DIR" | sudo tee -a /etc/tomcat10/tomcat10.conf > /dev/null
+          fi
           sudo cp target/NoiThatClassic.war /var/lib/tomcat10/webapps/
           sudo systemctl restart tomcat10 || sudo service tomcat10 restart || true
           for i in $(seq 1 45); do
